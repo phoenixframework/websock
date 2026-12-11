@@ -1,5 +1,11 @@
 # Changelog for 0.x
 
+## 0.5.4 (11 Dec 2026)
+
+### Enhancements
+
+* Add optional `c:WebSock.handle_shutdown/1` callback (#15)
+
 ## 0.5.3 (15 Aug 2023)
 
 ### Enhancements
