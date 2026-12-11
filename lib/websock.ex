@@ -27,7 +27,7 @@ defmodule WebSock do
   @typedoc "Convenience type for one or many outbound messages"
   @type messages :: message() | [message()]
 
-  @typedoc "The result as returned from init, handle_in, handle_control & handle_info calls"
+  @typedoc "The result as returned from init, handle_in, handle_control, handle_info & handle_shutdown calls"
   @type handle_result ::
           {:push, messages(), state()}
           | {:reply, term(), messages(), state()}
@@ -107,6 +107,22 @@ defmodule WebSock do
   @callback handle_info(term(), state()) :: handle_result()
 
   @doc """
+  Called by WebSock when the local server is shutting down while the connection is still open,
+  before the server sends a connection close frame.
+
+  This callback is optional. When not implemented (or on servers that do not support it), the
+  server closes the connection with its default shutdown close code (or configured
+  `shutdown_close` option) and calls `c:terminate/2` with `:shutdown`.
+
+  When implemented, returning `{:stop, reason, state}` (such as `{:stop, {:shutdown, :restart},
+  state}`), `{:stop, reason, close_detail, state}`, or `{:stop, reason, close_detail, messages,
+  state}` controls the close frame and any final frames sent to the client. Returning `{:ok,
+  state}`, `{:push, messages, state}`, or `{:reply, _, messages, state}` flushes any messages
+  and closes the connection with the server's default shutdown close code.
+  """
+  @callback handle_shutdown(state()) :: handle_result()
+
+  @doc """
   Called by WebSock when a connection is closed. `reason` may be one of the following:
 
   * `:normal`: The local end shut down the connection normally, by returning a `{:stop, :normal,
@@ -124,5 +140,5 @@ defmodule WebSock do
   """
   @callback terminate(reason :: close_reason(), state()) :: any()
 
-  @optional_callbacks handle_control: 2, terminate: 2
+  @optional_callbacks handle_control: 2, handle_shutdown: 1, terminate: 2
 end
